@@ -15,7 +15,10 @@ defmodule IExReAct.Application do
     :logger.add_primary_filter(:redact_secrets, {&IExReAct.LoggerFilter.filter/2, []})
     Logger.debug("[IExReAct] Logger filter registered for API key redaction")
 
-    children = []
+    children = [
+      {Registry, keys: :unique, name: IExReAct.Registry},
+      {IExReAct.Agent, name: :default}
+    ]
 
     opts = [strategy: :one_for_one, name: IExReAct.Supervisor]
     Supervisor.start_link(children, opts)

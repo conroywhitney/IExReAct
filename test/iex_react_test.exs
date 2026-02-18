@@ -2,37 +2,23 @@ defmodule IExReActTest do
   use ExUnit.Case
 
   describe "start/0" do
-    test "starts an agent and returns {:ok, pid}" do
+    test "returns {:ok, pid} when default agent is already supervised" do
       assert {:ok, pid} = IExReAct.start()
       assert is_pid(pid)
     end
   end
 
-  describe "chat/1" do
-    test "returns error when agent not started" do
-      # Clear any existing agent from process dictionary
-      Process.delete(:iex_react_agent)
-      assert {:error, :not_started} = IExReAct.chat("hello")
+  describe "history/0" do
+    test "returns {:ok, list} for the default agent" do
+      assert {:ok, history} = IExReAct.history()
+      assert is_list(history)
     end
   end
 
   describe "clear/0" do
-    test "returns error when agent not started" do
-      Process.delete(:iex_react_agent)
-      assert {:error, :not_started} = IExReAct.clear()
-    end
-
-    test "clears the agent when started" do
-      {:ok, _pid} = IExReAct.start()
+    test "clears conversation history and returns :ok" do
       assert :ok = IExReAct.clear()
-      assert {:error, :not_started} = IExReAct.chat("hello")
-    end
-  end
-
-  describe "history/0" do
-    test "returns error when agent not started" do
-      Process.delete(:iex_react_agent)
-      assert {:error, :not_started} = IExReAct.history()
+      assert {:ok, []} = IExReAct.history()
     end
   end
 end
